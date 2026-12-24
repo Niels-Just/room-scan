@@ -1,0 +1,30 @@
+{
+  "name": "room-scan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run boundaries",
+    "new-feature": "node scripts/new-feature.mjs",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

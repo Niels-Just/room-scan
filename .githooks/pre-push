@@ -1,0 +1,11 @@
+#!/bin/sh
+# Early warning only. The GitHub ruleset on main is the real protection.
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Blocked: don't push to main directly. Push a feature branch and open a pull request:" >&2
+    echo "  git switch -c feature/<name>/<task>" >&2
+    echo "  git push -u origin HEAD && gh pr create" >&2
+    exit 1
+  fi
+done
+exit 0
