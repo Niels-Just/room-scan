@@ -5,6 +5,9 @@ move-out, so they can challenge unfair landlord claims. The original dated photo
 videos are the evidence: never alter, recompress or overwrite an original. A Gaussian
 splat is an optional later extra, never the evidence.
 
+The app must work on older phones without LiDAR. Never require LiDAR or another depth
+sensor for any feature, including the splat.
+
 ## Architecture
 TypeScript and Vite, no UI framework yet.
 - `src/main.ts`: composition root, the only file that connects features to the app.
