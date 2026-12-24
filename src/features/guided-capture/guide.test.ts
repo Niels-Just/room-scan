@@ -62,6 +62,32 @@ test('never reports a file as saved when storing it failed', async () => {
   await vi.waitFor(() => expect(status()).toContain('NOT saved: big.jpg (not enough space). 1 of 2 saved.'))
 })
 
+test('reminds to save copies from the first photo until every photo is copied', async () => {
+  const reminder = () => container.querySelector('.gc-warning')?.textContent ?? ''
+  const share = vi.fn<(data: { files: File[] }) => Promise<void>>()
+  Object.assign(navigator, { canShare: () => true, share })
+  startGuide(container, store)
+  click('Move-in')
+  await vi.waitFor(() => expect(title()).toBe(steps[0]!.title))
+  expect(reminder()).toBe('')
+  pick('a.jpg')
+  await vi.waitFor(() => expect(reminder()).toContain('1 not copied yet'))
+  click('Next')
+  expect(reminder()).toContain('1 not copied yet')
+
+  share.mockRejectedValueOnce(new DOMException('closed', 'AbortError'))
+  click('Save copies')
+  await vi.waitFor(() => expect(status()).toBe('No copies were saved.'))
+  expect(reminder()).toContain('1 not copied yet')
+
+  share.mockResolvedValueOnce()
+  click('Save copies')
+  await vi.waitFor(() => expect(reminder()).toBe(''))
+  expect(share.mock.lastCall![0].files).toHaveLength(2) // the photo and the list
+  pick('b.jpg')
+  await vi.waitFor(() => expect(reminder()).toContain('1 not copied yet'))
+})
+
 test('deletes an original only after confirmation', async () => {
   await store.add('move-in', steps[0]!.id, new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
   startGuide(container, store)

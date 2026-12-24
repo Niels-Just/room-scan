@@ -40,14 +40,17 @@ It produces the original dated photos and videos that the rest of the project re
 ## Known limits
 - The added time comes from the phone's clock and the SHA-256 is stored next to the file.
   They help spot a changed file, but don't prove when a photo was taken.
-- Browser storage can be cleared, so the overview tells the student to save copies.
+- Browser storage can be cleared, and Safari did not grant persistent storage in the iOS 26
+  simulator. Every step therefore shows a reminder while photos have not been copied. It
+  only knows about copies made during this visit, and can't check that they arrived.
 - Files over 100 MB get no SHA-256. Without https, no file does.
 - One room per browser.
 - The phone may convert a file before the browser gets it. Not yet tested on real phones.
 
 ## Status
 First version works: all steps, saving, deleting, overview and saving copies.
-Checked in desktop Chrome at phone size, not on a real iPhone or Android phone.
+Checked in desktop Chrome at phone size and in Safari in the iOS 26 simulator, not on a
+real iPhone or Android phone.
 
 ## How to test
 `npx vitest run src/features/guided-capture`

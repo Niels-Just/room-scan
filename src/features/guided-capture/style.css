@@ -19,4 +19,5 @@
 .gc-previews img, .gc-previews video { width: 100%; height: 9rem; object-fit: cover; border-radius: 0.5rem; background: #e5e7eb; }
 .gc-summary button { width: 100%; text-align: left; }
 .gc-warning { padding: 0.75rem; border-left: 4px solid #b45309; background: #fffbeb; color: #451a03; }
+.gc-warning p { margin: 0 0 0.75rem; }
 .gc-status { min-height: 1.5em; font-weight: 600; }

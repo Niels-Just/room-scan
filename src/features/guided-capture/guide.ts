@@ -21,6 +21,8 @@ export function startGuide(container: HTMLElement, store: CaptureStore): void {
   let phase: Phase = 'move-in'
   let captures: Capture[] = []
   let previewUrls: string[] = []
+  // Only for this visit: after a reload we can't know, so the reminder comes back.
+  const copiedIds = new Set<number>()
 
   // A disabled fieldset blocks every control while an original is being saved.
   const controls = element('fieldset', { className: 'gc-controls' })
@@ -117,6 +119,31 @@ export function startGuide(container: HTMLElement, store: CaptureStore): void {
   const heading = (text: string) => element('h3', { textContent: text, tabIndex: -1 })
   const countFor = (step: Step) => captures.filter((capture) => capture.stepId === step.id).length
 
+  function saveCopiesButton(): HTMLButtonElement {
+    const save = button('Save copies', () => {
+      void perform('Preparing copies…', async () => {
+        const result = await saveCopies(captures)
+        if (result === 'cancelled') return 'No copies were saved.'
+        captures.forEach((capture) => copiedIds.add(capture.id))
+        return 'Check that the copies arrived where you wanted them.'
+      })
+    })
+    save.disabled = captures.length === 0
+    return save
+  }
+
+  /** Shown from the first photo on, because the browser may delete the originals. */
+  function copyReminder(): Node[] {
+    const count = captures.filter((capture) => !copiedIds.has(capture.id)).length
+    if (count === 0) return []
+    return [
+      element('div', { className: 'gc-warning' },
+        element('p', {}, `${count} not copied yet. Your phone may delete originals that are only in this browser. Save copies before you leave the room.`),
+        saveCopiesButton(),
+      ),
+    ]
+  }
+
   function startScreen(): Node[] {
     return [
       heading('What are you documenting?'),
@@ -140,6 +167,7 @@ export function startGuide(container: HTMLElement, store: CaptureStore): void {
         picker('Choose existing', 'image/*,video/*', false, step),
       ),
       element('ul', { className: 'gc-previews' }, ...own.map(preview)),
+      ...copyReminder(),
       element('div', { className: 'gc-actions' },
         button('Back', () => go(index === 0 ? 'start' : index - 1)),
         button(own.length > 0 ? 'Next' : 'Skip', () => go(index + 1 < steps.length ? index + 1 : 'summary')),
@@ -148,14 +176,6 @@ export function startGuide(container: HTMLElement, store: CaptureStore): void {
   }
 
   function summaryScreen(): Node[] {
-    const save = button('Save copies', () => {
-      void perform('Preparing copies…', async () => {
-        const result = await saveCopies(captures)
-        if (result === 'cancelled') return 'No copies were saved.'
-        return 'Check that the copies arrived where you wanted them.'
-      })
-    })
-    save.disabled = captures.length === 0
     return [
       heading(`${phaseNames[phase]}: overview`),
       element('ul', { className: 'gc-summary' }, ...steps.map((step, index) => {
@@ -168,7 +188,7 @@ export function startGuide(container: HTMLElement, store: CaptureStore): void {
       ),
       element('div', { className: 'gc-actions' },
         button('Back', () => go(steps.length - 1)),
-        save,
+        saveCopiesButton(),
         button('Finish', () => go('start')),
       ),
     ]
